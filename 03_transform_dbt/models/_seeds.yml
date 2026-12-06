@@ -1,0 +1,27 @@
+version: 2
+
+# Seeds = the small CSVs in the project's config/ folder (see seed-paths in
+# dbt_project.yml). They become tables in the "config" dataset.
+seeds:
+  - name: commodity_mapping
+    description: >
+      Rules that match a WFP commodity name (lowercase) to a USDA food.
+      pattern is a regular expression. The matching rule with the lowest
+      priority wins. Empty usda_food = ignore that commodity.
+    config:
+      column_types:
+        priority: int64
+        pattern: string
+        usda_food: string
+    columns:
+      - name: priority
+        tests: [unique, not_null]
+
+  - name: latam_countries
+    description: The 20 countries in scope, with their FAOSTAT and HDX names.
+
+  - name: usda_foods
+    description: The USDA foods we use, pinned by fdc_id.
+    columns:
+      - name: food
+        tests: [unique, not_null]

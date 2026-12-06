@@ -1,0 +1,29 @@
+# ---------------------------------------------------------------------------
+# How dbt connects to the warehouse: Google BigQuery.
+# dbt looks for this file in the folder you run it from, so always run dbt
+# from inside 03_transform_dbt/  (with  --profiles-dir .).
+#
+# Nothing secret is written here. The values come from environment variables:
+#   GCP_PROJECT_ID  your Google Cloud project id      (required)
+#   GCP_KEYFILE     path to the service account key   (default secrets/gcp-key.json,
+#                   relative to the project folder, like in .env)
+#   GCP_LOCATION    where the datasets live           (default us-central1)
+# Dagster sets them from the .env file. To run dbt by hand, see GCP_SETUP.md.
+# ---------------------------------------------------------------------------
+smart_nutrition:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      # service-account = log in with the key file (your PC).
+      # oauth = use the default Google login (Cloud Run sets DBT_BQ_METHOD=oauth).
+      method: "{{ env_var('DBT_BQ_METHOD', 'service-account') }}"
+      # A relative path (like secrets/gcp-key.json in .env) is relative to the
+      # PROJECT folder, so we add "../" because dbt runs inside 03_transform_dbt.
+      keyfile: "{% set k = env_var('GCP_KEYFILE', 'secrets/gcp-key.json') %}{{ k if (k.startswith('/') or ':' in k) else '../' ~ k }}"
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: marts            # default dataset; our layers set their own (see dbt_project.yml)
+      location: "{{ env_var('GCP_LOCATION', 'us-central1') }}"
+      threads: 4
+      job_execution_timeout_seconds: 600
+      job_retries: 1

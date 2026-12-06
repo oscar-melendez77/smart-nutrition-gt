@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: exchange_rates
+    description: Local currency per USD per country + year. fx_usable is false for CUB and VEN.
+
+  - name: wfp_prices_monthly
+    description: Average retail price in USD per kg per country + commodity + month.
+    tests:
+      - unique:
+          arguments:
+            column_name: "concat(iso3, '|', commodity, '|', cast(month as string))"
+    columns:
+      - name: usd_per_kg_median
+        tests: [not_null]
+
+  - name: wfp_unmapped_commodities
+    description: WFP foods with no USDA match. Add rules to config/commodity_mapping.csv.
+
+  - name: wfp_unknown_units
+    description: Units that can't be converted to kg (those rows are dropped).
+
+  - name: faostat_food_supply
+    description: Food available per person per country + item + year.
+    tests:
+      - unique:
+          arguments:
+            column_name: "concat(iso3, '|', cast(item_code as string), '|', cast(year as string))"
+
+  - name: faostat_country_totals
+    description: The whole diet ("Grand Total") per country + year.
+
+  - name: worldbank_country_year
+    description: One row per country + year, one column per World Bank indicator.
+
+  - name: worldbank_latest
+    description: Latest value per country + indicator, with its year, age and is_stale.
+    tests:
+      - unique:
+          arguments:
+            column_name: "concat(iso3, '|', indicator)"
+
+  - name: usda_nutrients_per_100g
+    description: One row per food, nutrients per 100 g.
+    columns:
+      - name: food
+        tests: [unique, not_null]
+      - name: kcal
+        tests: [not_null]
+
+  - name: smart_score_monthly
+    description: Nutrition per USD and the smart score, per country + food + month.
+    columns:
+      - name: smart_score
+        tests: [not_null]
+
+  - name: smart_score_latest
+    description: Last 12 months with data, averaged, per country + food, ranked.
+
+  - name: country_overview
+    description: Dashboard table, 1 row per country.
+    columns:
+      - name: iso3
+        tests: [unique, not_null]
+
+  - name: guatemala_story
+    description: Guatemala's foods ranked by smart score.

@@ -1,0 +1,5 @@
+# Only send these to Google when deploying
+*
+!app.py
+!requirements.txt
+!Dockerfile

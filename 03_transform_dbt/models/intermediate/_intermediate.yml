@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: int_exchange_rates_yearly
+    description: One row per country + year, both exchange-rate measures side by side.
+    tests:
+      - unique:
+          arguments:
+            column_name: "concat(iso3, '-', cast(year as string))"
+
+  - name: int_wfp_prices_usd
+    description: Retail, non-forecast WFP prices with a USD price and where it came from.
+    columns:
+      - name: usd_source
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["wfp", "already_usd", "world_bank_fx"]
+
+  - name: int_wfp_prices_per_kg
+    description: Prices in USD per kg, matched to a USDA food, with an outlier flag.
+    columns:
+      - name: usd_per_kg
+        tests: [not_null]

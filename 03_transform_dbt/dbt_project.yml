@@ -1,0 +1,68 @@
+# ---------------------------------------------------------------------------
+# dbt project for Smart Nutrition (the "T" in ELT)
+#
+#   raw.*            loaded by 02_load/02_load_gcs_to_bigquery.py (all text)
+#   staging.*        1 model per raw table: rename, cast types, light filters
+#   intermediate.*   business logic steps (USD conversion, kg units, mapping)
+#   marts.*          final tables for the dashboard
+#
+# Run from THIS folder:   dbt build
+# ---------------------------------------------------------------------------
+name: smart_nutrition
+version: "1.0.0"
+profile: smart_nutrition          # matches the name in profiles.yml
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+# The config CSVs (countries, USDA foods, commodity mapping) live in the
+# project's config/ folder, because the extract scripts read them too.
+# dbt loads them as "seeds" (small tables) straight from there.
+seed-paths: ["../config"]
+
+clean-targets: ["target", "dbt_packages"]
+
+# ---------------------------------------------------------------------------
+# Settings you can change (used in the SQL as {{ var('name') }})
+# ---------------------------------------------------------------------------
+vars:
+  # Official exchange rates we do NOT trust (very old). Their prices use
+  # WFP's own USD price instead.
+  unreliable_fx_countries: ["CUB", "VEN"]
+  # Countries with NO retail prices use wholesale prices instead
+  # (Honduras, Colombia, Costa Rica, Paraguay). false = retail only.
+  wholesale_fallback: true
+  # A price more than 5x above or below the median of its country+food is a typo
+  outlier_factor: 5
+  # One egg weighs about 50 g
+  egg_kg: 0.05
+  # Survey data older than this is marked is_stale
+  stale_after_years: 5
+  # Daily needs of an adult (iron 18 mg = women 19-50, the group most at risk)
+  daily_kcal: 2000
+  daily_protein_g: 50
+  daily_iron_mg: 18
+  daily_zinc_mg: 11
+  daily_vitamin_a_ug: 900
+
+# ---------------------------------------------------------------------------
+# Where each layer goes and how it is stored. In BigQuery each "schema"
+# below is a DATASET: raw, config, staging, intermediate, marts.
+#   view  = a saved query (always fresh, no copy of the data)
+#   table = the result is saved (fast to read from the dashboard)
+# ---------------------------------------------------------------------------
+models:
+  smart_nutrition:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  smart_nutrition:
+    +schema: config

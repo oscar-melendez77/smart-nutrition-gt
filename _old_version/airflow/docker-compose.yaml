@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------------------
+# Airflow for the Smart Nutrition pipeline (one container, for learning)
+#
+# "airflow standalone" runs every Airflow part (web UI, scheduler,
+# DAG processor, triggerer) inside ONE container with a small built-in
+# database. It's the simplest way to learn Airflow on a laptop.
+# (The official docker-compose has ~6 containers + Postgres + Redis: great for
+#  production, too much for a first project.)
+#
+# Start:   docker compose up -d --build   (from this airflow/ folder)
+#          --build makes Docker (re)build our image from ./Dockerfile
+#          (Airflow + pandas + duckdb + dbt). Only slow the first time.
+# Open:    http://localhost:8080
+# Stop:    docker compose down
+# ---------------------------------------------------------------------------
+services:
+  airflow:
+    build: .                             # our image: see ./Dockerfile
+    image: smart-nutrition-airflow:latest
+    container_name: smart-nutrition-airflow
+    command: standalone
+    ports:
+      - "8080:8080"                      # web UI -> http://localhost:8080
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"                 # hide Airflow's ~50 example DAGs
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True" # no login screen (local only!)
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: "America/Guatemala"
+      USDA_API_KEY: ${USDA_API_KEY:-}    # read from airflow/.env
+      PROJECT_DIR: /opt/airflow/project
+    volumes:
+      - ./dags:/opt/airflow/dags         # our DAG file(s)
+      - ./logs:/opt/airflow/logs         # task logs, visible on your PC too
+      - ..:/opt/airflow/project          # the whole project folder (scripts + data)

@@ -1,0 +1,28 @@
+priority,pattern,usda_food
+1,sweet potato,
+2,eggplant|aubergine,
+3,tortilla,maize_tortilla
+4,maize flour|maize meal|corn flour|cornmeal,maize_flour
+5,maize|corn,maize_grain_white
+6,beans \(green|beans \(string|green beans|string beans,
+7,beans \(black,black_beans_dry
+8,beans \(red|beans \(kidney|beans \(pinto|beans \(silk,red_beans_dry
+9,beans,black_beans_dry
+10,rice,rice_white
+11,\begg,eggs
+12,chicken|poultry,chicken
+13,beef|meat \(cattle|meat \(cow,beef
+14,wheat flour|flour \(wheat|^flour,wheat_flour
+15,bread,bread
+16,pasta|spaghetti|noodle|macaroni,pasta
+17,sugar,sugar
+18,potato,potatoes
+19,cassava|yuca|manioc,cassava
+20,tomato,tomatoes
+21,onion,onions
+22,plantain,plantains
+23,banana,bananas
+24,milk \(powder|powdered milk|milk powder,milk_powder
+25,milk,milk_fresh
+26,^oil|oil \(|cooking oil|vegetable oil|soybean oil|palm oil,vegetable_oil
+27,lentil,lentils

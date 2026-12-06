@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------------
+# SOURCES = the raw tables dbt reads from.
+# They are created by 02_load/02_load_gcs_to_bigquery.py (every column is text,
+# column names lowercase with _ instead of spaces: "Item Code" -> item_code).
+# In BigQuery "raw" is a dataset in your project.
+# In SQL we read them with  {{ source('raw', 'wfp_prices') }}
+# ---------------------------------------------------------------------------
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Raw CSVs from the extract scripts, loaded as text, untouched.
+    tables:
+      - name: wfp_prices
+        description: WFP market food prices for every LatAm country (HDX).
+      - name: exchange_rates
+        description: World Bank official exchange rate and PPP, long format.
+      - name: faostat_fbs
+        description: FAOSTAT Food Balance Sheets, new method (2010 on).
+      - name: faostat_fbs_historic
+        description: FAOSTAT Food Balance Sheets, old method (we use up to 2009).
+      - name: worldbank_malnutrition
+        description: World Bank malnutrition, GDP and poverty indicators.
+      - name: usda_nutrients
+        description: USDA FoodData Central nutrients per 100 g, one row per food x nutrient.

@@ -1,0 +1,19 @@
+# Files gcloud must NOT upload when it builds the container
+# (same idea as .gitignore). Secrets never leave your PC.
+.env
+secrets/
+*-key.json
+.venv/
+.dagster_home/
+.tmp_dagster_home_*/
+data/raw/
+data/state/
+data/processed/
+data/warehouse/
+_old_version/
+03_transform_dbt/target/
+03_transform_dbt/logs/
+03_transform_dbt/dbt_packages/
+__pycache__/
+*.zip
+.git/

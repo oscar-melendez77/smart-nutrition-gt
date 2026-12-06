@@ -1,0 +1,43 @@
+version: 2
+
+# Tests run automatically with "dbt build". A failing test stops the models
+# that depend on it, so bad data never reaches the marts.
+models:
+  - name: stg_exchange_rates
+    columns:
+      - name: iso3
+        tests: [not_null]
+      - name: measure
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["lcu_per_usd", "ppp_lcu_per_intl_usd"]
+
+  - name: stg_wfp_prices
+    columns:
+      - name: iso3
+        tests: [not_null]
+      - name: commodity
+        tests: [not_null]
+
+  - name: stg_faostat_food_balance
+    columns:
+      - name: measure
+        tests: [not_null]
+      - name: method
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["historic (before 2010)", "new (2010 on)"]
+
+  - name: stg_worldbank_indicators
+    columns:
+      - name: iso3
+        tests: [not_null]
+      - name: indicator
+        tests: [not_null]
+
+  - name: stg_usda_nutrients
+    columns:
+      - name: food
+        tests: [not_null]

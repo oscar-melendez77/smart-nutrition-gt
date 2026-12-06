@@ -1,0 +1,18 @@
+# Files Docker must NOT copy into the container (same list as .gcloudignore)
+.env
+secrets/
+*-key.json
+.venv/
+.dagster_home/
+.tmp_dagster_home_*/
+data/raw/
+data/state/
+data/processed/
+data/warehouse/
+_old_version/
+03_transform_dbt/target/
+03_transform_dbt/logs/
+03_transform_dbt/dbt_packages/
+__pycache__/
+*.zip
+.git/

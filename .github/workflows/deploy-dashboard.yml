@@ -1,0 +1,54 @@
+# ---------------------------------------------------------------------------
+# Deploy the DASHBOARD (Cloud Run service "smart-nutrition-dashboard")
+#
+# Runs every time you push a change inside 04_dashboard/ to main. Same as:
+#   cd 04_dashboard; gcloud run deploy smart-nutrition-dashboard --source . ...
+# Same keyless Google login as deploy-pipeline.yml.
+#
+# Run it by hand: GitHub -> Actions -> Deploy dashboard -> Run workflow
+# ---------------------------------------------------------------------------
+name: Deploy dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "04_dashboard/**"
+      - ".github/workflows/deploy-dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: smart-nutrition-jm01
+  REGION: us-central1
+  RUNTIME_SA: smart-nutrition-pipeline@smart-nutrition-jm01.iam.gserviceaccount.com
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Get the code
+        uses: actions/checkout@v5
+
+      - name: 2. Quick check - the dashboard compiles
+        run: python -m compileall -q 04_dashboard
+
+      - name: 3. Log in to Google Cloud (no key file)
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/198121447070/locations/global/workloadIdentityPools/github/providers/github-repo
+          service_account: github-deployer@smart-nutrition-jm01.iam.gserviceaccount.com
+
+      - name: 4. Install gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: 5. Build the container and update the service
+        run: |
+          gcloud run deploy smart-nutrition-dashboard \
+            --source 04_dashboard \
+            --project "$PROJECT_ID" --region "$REGION" \
+            --service-account "$RUNTIME_SA" \
+            --allow-unauthenticated --memory 1Gi --max-instances 2

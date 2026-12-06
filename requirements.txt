@@ -1,0 +1,9 @@
+requests>=2.28
+pandas>=1.5
+dbt-core==1.12.8
+dbt-bigquery==1.12.5
+google-cloud-storage==3.17.3
+google-cloud-bigquery==3.47.1
+dagster==1.13.32
+dagster-webserver==1.13.32
+dagster-dbt==0.29.32

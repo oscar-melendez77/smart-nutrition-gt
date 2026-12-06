@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+data/raw/_downloads/
+data/warehouse/*.duckdb.wal
+*.zip
+airflow/.env
+airflow/logs/*
+!airflow/logs/.gitkeep
+03_transform_dbt/target/
+03_transform_dbt/logs/
+03_transform_dbt/dbt_packages/
+data/warehouse/*.duckdb
+.dagster_home/
+.tmp_dagster_home_*/
+.env
+# Google Cloud service account key: NEVER upload it (anyone with it can use your GCP account)
+secrets/
+*-key.json
+
+# Any .env anywhere (keys), and local data: the data lives in GCS + BigQuery, not in git
+**/.env
+data/raw/*
+data/state/*
+data/processed/*
+data/warehouse/*
+!data/*/.gitkeep
+03_transform_dbt/.user.yml

@@ -1,0 +1,8 @@
+# Extra packages for the dashboard (on top of the main requirements.txt)
+streamlit>=1.40
+plotly>=5.24
+db-dtypes>=1.3        # lets BigQuery results turn into pandas tables
+pyarrow>=15
+python-dotenv>=1.0
+google-cloud-bigquery>=3.25
+pandas>=1.5

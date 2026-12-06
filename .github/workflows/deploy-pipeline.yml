@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------------------
+# Deploy the PIPELINE (Cloud Run job "smart-nutrition-daily")
+#
+# Runs on GitHub's computers every time you push to main (except when only the
+# dashboard or .md files changed). It does exactly what you used to run by hand:
+#   gcloud run jobs deploy smart-nutrition-daily --source . ...
+# Cloud Scheduler keeps starting the job at 00:00 Guatemala time, now always
+# with the latest code from GitHub.
+#
+# Login to Google: "Workload Identity Federation". GitHub proves to Google
+# "I am a workflow of tonymelendez77/smart-nutrition-gt" and Google lets it act
+# as the service account github-deployer. No key file is stored anywhere.
+#
+# Run it by hand: GitHub -> Actions -> Deploy pipeline -> Run workflow
+# ---------------------------------------------------------------------------
+name: Deploy pipeline
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "04_dashboard/**"
+      - "**.md"
+      - "_old_version/**"
+      - ".github/workflows/deploy-dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write     # needed for the keyless Google login
+
+env:
+  PROJECT_ID: smart-nutrition-jm01
+  REGION: us-central1
+  RUNTIME_SA: smart-nutrition-pipeline@smart-nutrition-jm01.iam.gserviceaccount.com
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Get the code
+        uses: actions/checkout@v5
+
+      - name: 2. Quick check - every Python file compiles
+        run: python -m compileall -q 00_check 01_extract 02_load cloud orchestration 04_dashboard
+
+      - name: 3. Log in to Google Cloud (no key file)
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/198121447070/locations/global/workloadIdentityPools/github/providers/github-repo
+          service_account: github-deployer@smart-nutrition-jm01.iam.gserviceaccount.com
+
+      - name: 4. Install gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: 5. Build the container and update the job
+        run: |
+          gcloud run jobs deploy smart-nutrition-daily \
+            --source . \
+            --project "$PROJECT_ID" --region "$REGION" \
+            --service-account "$RUNTIME_SA" \
+            --set-env-vars "GCP_PROJECT_ID=$PROJECT_ID,GCS_BUCKET=$PROJECT_ID-lake,GCP_LOCATION=$REGION" \
+            --set-secrets "USDA_API_KEY=usda-api-key:latest" \
+            --memory 4Gi --cpu 2 --task-timeout 2h --max-retries 0
